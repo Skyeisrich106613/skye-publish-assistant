@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Skye 发布助手</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+<h1>Skye 发布助手</h1>
+<p class="hint">只填写，不点发布。发布前请逐项核对，最后一下你自己点。</p>
+
+<section>
+  <h2>1. 文案（publish.json）</h2>
+  <input type="file" id="jsonFile" accept=".json,application/json">
+  <div id="jsonInfo" class="info">未导入，也可直接在下面手填通用文案</div>
+  <label>通用标题 <input type="text" id="commonTitle" placeholder="各平台未单独设置时用这个"></label>
+  <label>通用正文 <textarea id="commonBody" rows="4" placeholder="各平台未单独设置时用这个"></textarea></label>
+  <label>通用标签（逗号分隔） <input type="text" id="commonTags" placeholder="AI小游戏, 独立开发"></label>
+</section>
+
+<section>
+  <h2>2. 文件</h2>
+  <label>视频 <input type="file" id="videoFile" accept="video/*"></label>
+  <label>封面 <input type="file" id="coverFile" accept="image/*"></label>
+  <div class="info">大视频经内存分片传递，建议 500MB 以内；超大文件请手动上传，其余照常填写。</div>
+</section>
+
+<section>
+  <h2>3. 平台</h2>
+  <div id="platforms"></div>
+  <button id="fillAll" class="primary">一键填写全部已选平台</button>
+</section>
+
+<section>
+  <h2>状态卡</h2>
+  <div id="cards"><p class="info">还没开始。先确保各平台已在 Chrome 里登录。</p></div>
+</section>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>

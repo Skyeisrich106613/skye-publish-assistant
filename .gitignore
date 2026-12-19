@@ -1,0 +1,19 @@
+# 本地文案与素材（可能含未发布内容，永不入库）
+publish.json
+*.mp4
+*.mov
+*.mkv
+*.webm
+covers/
+videos/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 打包产物
+*.zip
+*.crx
+dist/
