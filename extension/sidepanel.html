@@ -6,35 +6,101 @@
 <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-<h1>Skye 发布助手</h1>
-<p class="hint">只填写，不点发布。发布前请逐项核对，最后一下你自己点。</p>
+<header class="app-header">
+  <div class="logo" aria-hidden="true">S</div>
+  <div class="header-text">
+    <h1>Skye 发布助手</h1>
+    <p>只填写，不点发布 · 最后一下你自己点</p>
+  </div>
+  <span class="badge">v0.2</span>
+</header>
 
-<section>
-  <h2>1. 文案（publish.json）</h2>
-  <input type="file" id="jsonFile" accept=".json,application/json">
-  <div id="jsonInfo" class="info">未导入，也可直接在下面手填通用文案</div>
-  <label>通用标题 <input type="text" id="commonTitle" placeholder="各平台未单独设置时用这个"></label>
-  <label>通用正文 <textarea id="commonBody" rows="4" placeholder="各平台未单独设置时用这个"></textarea></label>
-  <label>通用标签（逗号分隔） <input type="text" id="commonTags" placeholder="AI小游戏, 独立开发"></label>
-</section>
+<main>
+  <section class="panel" aria-labelledby="step-copy">
+    <div class="panel-head">
+      <span class="step">1</span>
+      <div>
+        <h2 id="step-copy">文案</h2>
+        <p>导入 publish.json，或直接手填通用文案</p>
+      </div>
+    </div>
 
-<section>
-  <h2>2. 文件</h2>
-  <label>视频 <input type="file" id="videoFile" accept="video/*"></label>
-  <label>封面 <input type="file" id="coverFile" accept="image/*"></label>
-  <div class="info">大视频经内存分片传递，建议 500MB 以内；超大文件请手动上传，其余照常填写。</div>
-</section>
+    <label class="dropzone" for="jsonFile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span class="drop-title">选择 publish.json</span>
+      <span class="drop-sub" id="jsonInfo">未导入，也可直接在下面手填</span>
+    </label>
+    <input class="visually-hidden" type="file" id="jsonFile" accept=".json,application/json">
 
-<section>
-  <h2>3. 平台</h2>
-  <div id="platforms"></div>
-  <button id="fillAll" class="primary">一键填写全部已选平台</button>
-</section>
+    <label class="field">
+      <span>通用标题</span>
+      <input type="text" id="commonTitle" placeholder="各平台未单独设置时用这个">
+    </label>
+    <label class="field">
+      <span>通用正文</span>
+      <textarea id="commonBody" rows="4" placeholder="各平台未单独设置时用这个"></textarea>
+    </label>
+    <label class="field">
+      <span>通用标签</span>
+      <input type="text" id="commonTags" placeholder="逗号分隔，如 AI小游戏, 独立开发">
+    </label>
+  </section>
 
-<section>
-  <h2>状态卡</h2>
-  <div id="cards"><p class="info">还没开始。先确保各平台已在 Chrome 里登录。</p></div>
-</section>
+  <section class="panel" aria-labelledby="step-files">
+    <div class="panel-head">
+      <span class="step">2</span>
+      <div>
+        <h2 id="step-files">视频与封面</h2>
+        <p>文件只在本机流转，不发送到任何服务器</p>
+      </div>
+    </div>
+
+    <div class="file-grid">
+      <label class="file-tile" for="videoFile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+        <span class="file-kind">视频</span>
+        <span class="file-name" id="videoName">未选择</span>
+      </label>
+      <input class="visually-hidden" type="file" id="videoFile" accept="video/*">
+
+      <label class="file-tile" for="coverFile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>
+        <span class="file-kind">封面</span>
+        <span class="file-name" id="coverName">未选择</span>
+      </label>
+      <input class="visually-hidden" type="file" id="coverFile" accept="image/*">
+    </div>
+    <p class="note">大视频经内存分片传递，建议 500MB 以内；超大文件请手动上传，其余照常填写。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="step-platforms">
+    <div class="panel-head">
+      <span class="step">3</span>
+      <div>
+        <h2 id="step-platforms">平台</h2>
+        <p>先确保各平台已在 Chrome 里登录</p>
+      </div>
+    </div>
+    <div id="platforms" class="platforms"></div>
+    <button id="fillAll" class="primary" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+      一键填写全部已选平台
+    </button>
+  </section>
+
+  <section class="panel panel-status" aria-labelledby="step-status">
+    <div class="panel-head">
+      <span class="step step-status" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h4l2.5-6 4 12L17 12h3"/></svg>
+      </span>
+      <div>
+        <h2 id="step-status">填写状态</h2>
+        <p>逐项核对后再自己点发布</p>
+      </div>
+    </div>
+    <div id="cards"><p class="empty">还没开始。选好文案和视频，点上面的填写按钮。</p></div>
+  </section>
+</main>
 
 <script src="sidepanel.js"></script>
 </body>

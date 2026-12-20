@@ -16,7 +16,7 @@ const platformsEl = $('platforms');
 for (const p of PLATFORMS) {
   const row = document.createElement('div');
   row.className = 'platform';
-  row.innerHTML = `<label style="margin:0"><input type="checkbox" id="chk-${p.id}" checked> ${p.name}</label>`;
+  row.innerHTML = `<label><input type="checkbox" id="chk-${p.id}" checked><span class="dot"></span>${p.name}</label>`;
   const btn = document.createElement('button');
   btn.textContent = `填写${p.name}`;
   btn.onclick = () => fillPlatform(p).catch((e) => renderCard(p, [{ step: '异常', status: 'error', detail: String(e.message || e) }]));
@@ -32,11 +32,28 @@ $('jsonFile').addEventListener('change', async (e) => {
     publishData = JSON.parse(await f.text());
     const keys = Object.keys(publishData.platforms || publishData);
     $('jsonInfo').textContent = `已导入 ${f.name}，含平台：${keys.join('、') || '（通用）'}`;
+    $('jsonInfo').className = 'drop-sub success';
+    const common = publishData.common || {};
+    if (common.title) $('commonTitle').value = common.title;
+    if (common.body) $('commonBody').value = common.body;
+    if (common.tags && common.tags.length) $('commonTags').value = common.tags.join(', ');
   } catch (err) {
     publishData = null;
     $('jsonInfo').textContent = `publish.json 解析失败：${err.message}`;
+    $('jsonInfo').className = 'drop-sub error';
   }
 });
+
+// ---------- 文件名回显 ----------
+for (const [inputId, nameId] of [['videoFile', 'videoName'], ['coverFile', 'coverName']]) {
+  $(inputId).addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    const el = $(nameId);
+    el.textContent = f ? f.name : '未选择';
+    el.className = f ? 'file-name chosen' : 'file-name';
+    el.title = f ? f.name : '';
+  });
+}
 
 function dataFor(platformId) {
   const common = {
@@ -56,7 +73,7 @@ function dataFor(platformId) {
 // ---------- 状态卡 ----------
 function renderCard(platform, steps) {
   const cards = $('cards');
-  if (cards.querySelector('.info')) cards.innerHTML = '';
+  if (cards.querySelector('.empty')) cards.innerHTML = '';
   let card = document.getElementById(`card-${platform.id}`);
   if (!card) {
     card = document.createElement('div');
@@ -65,8 +82,8 @@ function renderCard(platform, steps) {
     cards.appendChild(card);
   }
   const icon = { ok: '✓', error: '✗', skip: '–', running: '…' };
-  card.innerHTML = `<h3>${platform.name}</h3><ul>` +
-    steps.map((s) => `<li class="${s.status}">${icon[s.status] || ''} ${s.step}：${s.detail || ''}</li>`).join('') +
+  card.innerHTML = `<h3><span class="dot"></span>${platform.name}</h3><ul>` +
+    steps.map((s) => `<li class="${s.status}"><span class="mark">${icon[s.status] || ''}</span>${s.step}：${s.detail || ''}</li>`).join('') +
     '</ul>';
 }
 
