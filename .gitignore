@@ -17,3 +17,6 @@ Thumbs.db
 *.zip
 *.crx
 dist/
+
+# 交接文档（含个人上下文，永不入库）
+交接-Codex-*.md
