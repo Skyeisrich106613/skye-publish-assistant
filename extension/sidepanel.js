@@ -1,6 +1,9 @@
 // Skye 发布助手 — 侧边栏逻辑（自研）
 // 数据只在本机流转：publish.json / 视频 / 封面不发送到任何服务器。
 const PLATFORMS = [
+  { id: 'channels', name: '微信视频号', url: 'https://channels.weixin.qq.com/platform/post/create' },
+  { id: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/upload' },
+  { id: 'x', name: 'X', url: 'https://x.com/compose/post' },
   { id: 'douyin', name: '抖音', url: 'https://creator.douyin.com/creator-micro/content/upload' },
   { id: 'xiaohongshu', name: '小红书', url: 'https://creator.xiaohongshu.com/publish/publish?source=official&target=video' },
   { id: 'bilibili', name: 'B站', url: 'https://member.bilibili.com/platform/upload/video/frame' },

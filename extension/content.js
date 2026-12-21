@@ -11,6 +11,20 @@
   // ---------- 平台适配器配置（可扩展：加平台 = 加一项） ----------
   // hints: placeholder / aria-label / 附近文案里可能出现的关键词
   const ADAPTERS = {
+    channels: {
+      name: '微信视频号', titleHints: ['填写标题', '标题'],
+      bodyHints: ['描述', '添加描述', '简介'], tagHints: ['话题', '标签'],
+      bodySelectors: ['[contenteditable="true"][data-placeholder*="描述"]'],
+    },
+    tiktok: {
+      name: 'TikTok', titleHints: ['Title'], titleSelectors: ['input[placeholder*="Title"]'],
+      bodyHints: ['Caption', 'Describe', 'Description'],
+      bodySelectors: ['[contenteditable="true"][data-e2e*="caption"]'], tagHints: ['Hashtag', 'Tags'],
+    },
+    x: {
+      name: 'X', titleHints: [], bodyHints: ['What is happening', '有什么新鲜事'],
+      bodySelectors: ['[data-testid="tweetTextarea_0"][contenteditable="true"]'], tagHints: [],
+    },
     douyin: {
       name: '抖音',
       titleHints: ['填写作品标题', '作品标题', '标题'],
@@ -158,6 +172,8 @@
   // 只在输入框关联的候选列表或标签列表中查找。
   const tagText = (s) => norm(s).replace(/^#+/, '').replace(/#$/, '').toLowerCase();
   const chipSelectors = {
+    channels: '.topic-chip, .topic-tag, [data-tag]',
+    tiktok: '.tag-chip, .topic-chip, [data-tag]',
     douyin: '[data-tag], .topic-tag, .topic-chip',
     xiaohongshu: '[data-tag], .topic-tag, .topic-chip',
     bilibili: '.tag-item, .tag-chip, [data-tag]',
@@ -271,7 +287,7 @@
     );
 
     // 3) 标题
-    if (data.title) {
+    if (data.title && payload.platform !== 'x') {
       if (!titleEl) log('标题', 'error', '找不到标题框，未填写');
       else log('标题', fillText(titleEl, data.title) ? 'ok' : 'error', data.title);
     } else log('标题', 'skip', 'publish.json 未提供');
@@ -279,7 +295,7 @@
     // 4) 正文与标签分别处理。
     const tags = (data.tags || []).map((t) => String(t).replace(/^#/, '')).filter(Boolean);
     const tagEl = tags.length ? findField(adapter.tagHints, { kinds: ['input'], exclude: [titleEl] }) : null;
-    const body = data.body || '';
+    const body = payload.platform === 'x' ? [data.title, data.body, ...tags.map(t => '#' + t)].filter(Boolean).join(' ') : (data.body || '');
     if (body) {
       const bodyEl = await waitFor(() => findField(adapter.bodyHints, { kinds: ['textarea', 'editable', 'input'], extraSelectors: adapter.bodySelectors, exclude: [titleEl, tagEl] }), 12000);
       if (!bodyEl || bodyEl === titleEl) log('正文', 'error', '找不到正文框，未填写');
@@ -287,7 +303,7 @@
     } else log('正文', 'skip', 'publish.json 未提供');
 
     // 5) 逐个输入、选联想并验证标签元素。
-    if (tags.length) {
+    if (tags.length && payload.platform !== 'x') {
       const results = await fillTags(payload.platform, adapter, tags, [titleEl]);
       for (const result of results) {
         log('标签', result.ok ? 'ok' : 'error', `${result.tag}：${result.reason}`);
